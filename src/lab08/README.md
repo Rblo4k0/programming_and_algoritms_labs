@@ -2,7 +2,7 @@
 
 ## Структура модулей
 
-Модель `Student` — словарь без классов с ключами `STUDENT_FIELDS = ("fio", "birthdate", "group", "gpa")`: непустые строки `fio` и `group`, дата `YYYY-MM-DD` (существующая и не в будущем) и `gpa` в диапазоне `0..5` (`int`/`float`, не `bool`).
+Модель `Student` — словарь с ключами `STUDENT_FIELDS = ("fio", "birthdate", "group", "gpa")`: непустые строки `fio` и `group`, дата `YYYY-MM-DD` и `gpa` в диапазоне `0..5` (`int`/`float`, не `bool`).
 
 * **`src/lab08/models.py`** — модель и операции над записью:
   * `validate_student(rec)` — проверяет набор ключей и корректность всех полей (`ValueError` при ошибке).
@@ -78,7 +78,3 @@ python -m src.lab08.serialize
 ![serialize](/img/lab08/serialize.png 'serialize')
 
 ---
-
-## Выводы
-
-Модель `Student` реализована на словарях и функциях без `class`, с валидацией ключей, дат, типов (`bool`, `nan`) и диапазона `gpa` на входе. Политика `skip` в `students_from_json` позволяет пропустить битые записи, не теряя валидные данные и выводя все ошибки с номерами записей.
