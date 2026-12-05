@@ -22,9 +22,7 @@ def load_students(path: str | Path) -> list[dict]:
     with p.open("r", newline="", encoding="utf-8") as f:
         reader = csv.DictReader(f)
         if reader.fieldnames is None or tuple(reader.fieldnames) != HEADER:
-            raise ValueError(
-                f"Неверный заголовок CSV: ожидалось {list(HEADER)}, получено {reader.fieldnames}"
-            )
+            raise ValueError(f"Неверный заголовок CSV: ожидалось {list(HEADER)}, получено {reader.fieldnames}")
 
         students = []
         for line_no, row in enumerate(reader, start=2):
@@ -33,15 +31,11 @@ def load_students(path: str | Path) -> list[dict]:
 
             raw_gpa = row.get("gpa")
             if not isinstance(raw_gpa, str) or not raw_gpa.strip():
-                raise ValueError(
-                    f"Строка {line_no}: gpa: ожидалось число, получено {raw_gpa!r}"
-                )
+                raise ValueError(f"Строка {line_no}: gpa: ожидалось число, получено {raw_gpa!r}")
             try:
                 row["gpa"] = float(raw_gpa.strip())
             except ValueError as e:
-                raise ValueError(
-                    f"Строка {line_no}: gpa: ожидалось число, получено {raw_gpa!r}"
-                ) from e
+                raise ValueError(f"Строка {line_no}: gpa: ожидалось число, получено {raw_gpa!r}") from e
 
             try:
                 students.append(student_from_dict(row))
@@ -54,9 +48,7 @@ def load_students(path: str | Path) -> list[dict]:
 def save_students(path: str | Path, students: list[dict]) -> None:
     """Перезаписывает CSV-файл целиком после валидации списка записей."""
     if not isinstance(students, (list, tuple)):
-        raise ValueError(
-            f"students: ожидался список записей, получено {type(students).__name__}"
-        )
+        raise ValueError(f"students: ожидался список записей, получено {type(students).__name__}")
 
     rows = []
     for idx, student in enumerate(students, start=1):
@@ -76,9 +68,7 @@ def save_students(path: str | Path, students: list[dict]) -> None:
 def list_students(path: str | Path, sort_by: str | None = None) -> list[dict]:
     """Возвращает всех студентов, при необходимости сортируя по fio или gpa."""
     if sort_by not in (None, "fio", "gpa"):
-        raise ValueError(
-            f"sort_by: ожидалось None, 'fio' или 'gpa', получено {sort_by!r}"
-        )
+        raise ValueError(f"sort_by: ожидалось None, 'fio' или 'gpa', получено {sort_by!r}")
 
     students = load_students(path)
     if sort_by == "fio":
@@ -100,17 +90,11 @@ def add_student(path: str | Path, student: dict) -> None:
 def find_students(path: str | Path, substr: str) -> list[dict]:
     """Ищет всех студентов, у которых substr входит в fio без учёта регистра."""
     if not isinstance(substr, str):
-        raise ValueError(
-            f"substr: ожидалась строка, получено {type(substr).__name__}"
-        )
+        raise ValueError(f"substr: ожидалась строка, получено {type(substr).__name__}")
 
     students = load_students(path)
     needle = substr.strip().casefold().replace("ё", "е")
-    return [
-        s
-        for s in students
-        if needle in s["fio"].casefold().replace("ё", "е")
-    ]
+    return [s for s in students if needle in s["fio"].casefold().replace("ё", "е")]
 
 
 def remove_student(path: str | Path, fio: str) -> int:
@@ -135,9 +119,7 @@ def update_student(path: str | Path, fio: str, **fields) -> bool:
 
     unknown = set(fields.keys()) - set(STUDENT_FIELDS)
     if unknown:
-        raise KeyError(
-            f"Неизвестные поля: {sorted(unknown)}, допустимые: {list(STUDENT_FIELDS)}"
-        )
+        raise KeyError(f"Неизвестные поля: {sorted(unknown)}, допустимые: {list(STUDENT_FIELDS)}")
 
     students = load_students(path)
     target = fio.strip()

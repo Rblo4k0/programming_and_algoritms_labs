@@ -16,15 +16,8 @@ def _parse_gpa(raw: str) -> float:
 
 
 def _build_parser() -> argparse.ArgumentParser:
-    parser = argparse.ArgumentParser(
-        prog="cli_students",
-        description="Управление базой студентов в CSV (CRUD)",
-    )
-    parser.add_argument(
-        "--db",
-        default=DEFAULT_DB,
-        help=f"Путь к CSV-файлу хранилища (по умолчанию {DEFAULT_DB})",
-    )
+    parser = argparse.ArgumentParser(prog="cli_students", description="Управление базой студентов в CSV (CRUD)",)
+    parser.add_argument("--db", default=DEFAULT_DB, help=f"Путь к CSV-файлу хранилища (по умолчанию {DEFAULT_DB})",)
 
     db_sub = argparse.ArgumentParser(add_help=False)
     db_sub.add_argument("--db", default=argparse.SUPPRESS, help=argparse.SUPPRESS)
@@ -38,26 +31,15 @@ def _build_parser() -> argparse.ArgumentParser:
     p_add.add_argument("--gpa", required=True, help="Средний балл (0..5)")
 
     p_list = subparsers.add_parser("list", parents=[db_sub], help="Вывести список студентов")
-    p_list.add_argument(
-        "--sort",
-        choices=["fio", "gpa"],
-        default=None,
-        help="Поле сортировки (fio или gpa)",
-    )
+    p_list.add_argument("--sort", choices=["fio", "gpa"], default=None, help="Поле сортировки (fio или gpa)",)
 
-    p_find = subparsers.add_parser(
-        "find", parents=[db_sub], help="Найти студентов по подстроке в ФИО"
-    )
+    p_find = subparsers.add_parser("find", parents=[db_sub], help="Найти студентов по подстроке в ФИО")
     p_find.add_argument("--q", required=True, help="Подстрока для поиска")
 
-    p_remove = subparsers.add_parser(
-        "remove", parents=[db_sub], help="Удалить записи по точному ФИО"
-    )
+    p_remove = subparsers.add_parser("remove", parents=[db_sub], help="Удалить записи по точному ФИО")
     p_remove.add_argument("--fio", required=True, help="Точное ФИО для удаления")
 
-    p_update = subparsers.add_parser(
-        "update", parents=[db_sub], help="Обновить поля первой записи по ФИО"
-    )
+    p_update = subparsers.add_parser("update", parents=[db_sub], help="Обновить поля первой записи по ФИО")
     p_update.add_argument("--fio", required=True, help="Точное ФИО студента")
     p_update.add_argument("--gpa", default=None, help="Новый средний балл (0..5)")
     p_update.add_argument("--group", default=None, help="Новая группа")
@@ -72,12 +54,7 @@ def main(argv: list[str] | None = None) -> int:
 
     try:
         if args.command == "add":
-            student = make_student(
-                args.fio,
-                args.birthdate,
-                args.group,
-                _parse_gpa(args.gpa),
-            )
+            student = make_student(args.fio, args.birthdate, args.group, _parse_gpa(args.gpa),)
             add_student(args.db, student)
             print(f"Добавлен: {format_student(student)}")
 
@@ -111,9 +88,7 @@ def main(argv: list[str] | None = None) -> int:
                 fields["birthdate"] = args.birthdate
 
             if not fields:
-                raise ValueError(
-                    "Не переданы поля для обновления (укажите --gpa, --group или --birthdate)"
-                )
+                raise ValueError("Не переданы поля для обновления (укажите --gpa, --group или --birthdate)")
 
             if update_student(args.db, args.fio, **fields):
                 print("Запись обновлена.")
